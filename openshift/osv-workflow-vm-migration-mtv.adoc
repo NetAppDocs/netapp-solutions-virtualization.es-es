@@ -102,7 +102,7 @@ Las siguientes instalaciones se completaron antes de instalar MTV:
 [[install-mtv]]
 === Instalar MTV
 
-Ahora ya puedes instalar el Migration Toolkit for Virtualization (MTV). Consulta las instrucciones proporcionadas link:https://access.redhat.com/documentation/en-us/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/installing-the-operator["aquí"] para obtener ayuda con la instalación.
+Ahora ya puedes instalar el Migration Toolkit for Virtualization (MTV). Consulta las instrucciones proporcionadas link:https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/migrating-vms-web-console#mtv-ui_mtv["aquí"] para obtener ayuda con la instalación.
 
 La interfaz de usuario de Migration Toolkit for Virtualization (MTV) está integrada en la consola web de OpenShift. Puedes consultar link:https://access.redhat.com/documentation/en-us/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/migrating-vms-web-console#mtv-ui_mtv["aquí"] para empezar a usar la interfaz de usuario en varias tareas.
 
@@ -127,7 +127,7 @@ image:rh-os-n-use-case-vm-migration-source-provider.png["Figura que muestra el d
 
 NOTE: El kit de herramientas de migración para virtualización (MTV) utiliza el SDK del kit de desarrollo de discos virtuales (VDDK) de VMware para acelerar la transferencia de discos virtuales desde VMware vSphere.  Por lo tanto, crear una imagen VDDK, aunque opcional, es muy recomendable.  Para utilizar esta función, descargue el VMware Virtual Disk Development Kit (VDDK), cree una imagen VDDK y envíe la imagen VDDK a su registro de imágenes.
 
-Siga las instrucciones proporcionadaslink:https://access.redhat.com/documentation/en-us/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/prerequisites#creating-vddk-image_mtv["aquí"] para crear y enviar la imagen VDDK a un registro accesible desde el clúster OpenShift.
+Sigue las instrucciones proporcionadas link:https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/prerequisites#creating-vddk-image_mtv["aquí"] para crear y enviar la imagen VDDK a un registro accesible desde el clúster OpenShift.
 
 
 
@@ -139,7 +139,7 @@ El clúster de host se añade automáticamente como proveedor de destino.
 
 ==== Crear un plan de migración
 
-Siga las instrucciones proporcionadaslink:https://access.redhat.com/documentation/en-us/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/migrating-vms-web-console#creating-migration-plan_mtv["aquí"] para crear un plan de migración.
+Sigue las instrucciones que se proporcionan link:https://docs.redhat.com/en/documentation/migration_toolkit_for_virtualization/2.5/html/installing_and_using_the_migration_toolkit_for_virtualization/migrating-vms-web-console#creating-migration-plan_mtv["aquí"] para crear un plan de migración
 
 Al crear un plan, debe crear lo siguiente si aún no lo ha hecho:
 
