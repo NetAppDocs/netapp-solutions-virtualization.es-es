@@ -108,13 +108,83 @@ EOF
 
 
 
+[[ontap-user-permissions]]
+=== Permisos de usuario de ONTAP
+
+SMP gestiona ONTAP a través de la API de REST de ONTAP. En lugar de utilizar la cuenta del clúster `admin` o la cuenta SVM `vsadmin`, crea un usuario dedicado de ONTAP con un rol REST personalizado que solo conceda el acceso que SMP necesita.
+
+El acceso a un punto final también se aplica a los puntos finales que dependen de él. Por ejemplo, el acceso a `/api/storage/volumes` incluye instantáneas de volumen y archivos de volumen.
+
+[cols="2,1,3"]
+|===
+| Punto final de la API de REST | Acceso | Se utiliza para 
+
+
+| /api/cluster | solo lectura | Incorporación de métricas de ONTAP, detección, estado de los trabajos y AutoSupport diario 
+
+
+| /api/svm/svms | solo lectura | Descubrimiento y selección de SVM 
+
+
+| /api/storage/aggregates | solo lectura | Selección de un agregado durante el aprovisionamiento 
+
+
+| /api/network/ip/interfaces | solo lectura | Selección de las LIF de datos y los destinos iSCSI preferidos 
+
+
+| /api/storage/volumes | all | Creación, cambio de tamaño y eliminación de volúmenes de almacén de datos; creación, restauración y eliminación de instantáneas; volúmenes FlexClone; y restauración de discos de máquinas virtuales 
+
+
+| /api/protocols/nfs/export-policies | leer_crear_modificar | Creación y actualización de políticas de exportación 
+
+
+| /api/storage/luns | all | Creación, restauración y eliminación de LUN y clones de LUN temporales 
+
+
+| /api/protocols/san/igroups | all | Creación y validación de grupos de iniciadores, y eliminación de igroups temporales tras la restauración 
+
+
+| /api/protocols/san/lun-maps | all | Asignación y desasignación de LUN 
+
+
+| /api/storage/file/clone | read_create | Comprobaciones del estado de la clonación de máquinas virtuales y de la división de clones antes de la copia de seguridad 
+
+
+| /api/private/cli/volume/snapshot/restore-file | read_create | Restauración de una LUN a partir de una instantánea 
+
+
+| /api/snapmirror/relationships | read_create | Actualizar SnapMirror después del backup. Solo es necesario cuando una política de backup utiliza esta opción. 
+
+
+| /api/storage/storage-units | all | Aprovisionamiento, copia de seguridad y restauración en sistemas ASA r2. Solo es necesario para sistemas ASA r2. 
+|===
+Para crear el rol y el usuario, sigue estos pasos en el clúster ONTAP:
+
+. Crea el rol de REST, repitiendo el comando para cada endpoint y nivel de acceso de la tabla:
++
+[source, cli]
+----
+security login rest-role create -vserver <cluster_or_svm_name> -role smp_role -api /api/storage/volumes -access all
+----
+. Crea el usuario SMP y asígnale el rol:
++
+[source, cli]
+----
+security login create -vserver <cluster_or_svm_name> -user-or-group-name smp_user -application http -authentication-method password -role smp_role
+----
+
+
+Cuando añadas ONTAP a SMP mediante el LIF de gestión de la SVM, crea el rol y el usuario en la SVM. Asigna a la SVM los agregados que SMP puede usar mediante el comando `vserver add-aggregates`, para que estén disponibles durante el aprovisionamiento.
+
+
+
 [[install-and-set-up-storage-manager-for-proxmox]]
 == Instalar y configurar Storage Manager para Proxmox
 
 Para empezar con SMP, usa un sistema operativo Windows en una máquina virtual designada. SMP se puede ejecutar en Windows Server 2019, 2022 y 2025.
 
 .Pasos
-. Descarga el paquete SMP (~17MB) desde el https://console.bluexp.netapp.com/automationHub["Hub de automatización de NetApp Console"^].
+. Descarga el paquete SMP (~17MB) desde el https://console.netapp.com/automationHub["Hub de automatización de NetApp Console"^].
 +
 .Ver la página de descarga de SMP
 [%collapsible]
@@ -188,6 +258,7 @@ Asegúrese de que se cumplan los siguientes requisitos previos:
 * SMP está instalado
 * La instancia SMP tiene conectividad con los nodos Proxmox y los sistemas de almacenamiento
 * Cluster de ONTAP para proporcionar pools de almacenamiento NFS o iSCSI
+* Un usuario de ONTAP con los permisos necesarios. Para obtener más información, consulta <<Permisos de usuario de ONTAP>>.
 * La resolución DNS está en su lugar cuando se utilizan nombres DNS. De lo contrario, usa direcciones IP para el descubrimiento.
 * El entorno cuenta con versiones compatibles de los servidores Proxmox Virtual Environment
 
@@ -950,6 +1021,17 @@ La salud del clúster se muestra de forma destacada, indicando el estado de todo
 image::proxmox-smp-image45.png[Panel SMP que muestra el estado del clúster,VM distribution,and resource utilization]
 
 ====
+
+
+[[alerting]]
+=== Alertas
+
+SMP no envía correos electrónicos ni otras notificaciones sobre los trabajos fallidos. Usa Process Logs para revisar el estado de los trabajos. Para recibir alertas proactivas, configura las notificaciones en las capas de almacenamiento e hipervisor:
+
+* *ONTAP*: Configura las notificaciones de eventos de EMS para enviar alertas por correo electrónico o syslog sobre la capacidad de los volúmenes, Snapshot, SnapMirror y los eventos de anti-ransomware. Para obtener más información, consulta link:https://docs.netapp.com/us-en/ontap/error-messages/configure-ems-notifications-concept.html["Configurar las notificaciones de eventos de EMS"^].
+* *Proxmox VE*: configura los destinos de notificación (SMTP, sendmail o webhook) y los criterios de coincidencia en el sistema de notificaciones de Proxmox VE para recibir alertas sobre eventos relacionados con los nodos y el almacenamiento. Para obtener más información, consulta link:https://pve.proxmox.com/pve-docs/chapter-notifications.html["Documentación sobre las notificaciones de Proxmox VE"^].
+
+
 
 
 [[summary]]
